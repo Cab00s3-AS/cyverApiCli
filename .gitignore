@@ -1,0 +1,13 @@
+# Build output
+/bin/
+/cyverApiCli
+/cyverApiCli.exe
+*.exe
+*.test
+*.out
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
