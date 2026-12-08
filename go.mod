@@ -1,4 +1,4 @@
-module github.com/Cab00se-AS/cyverApiCli
+module github.com/Cab00s3-AS/cyverApiCli
 
 go 1.23.0
 

@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
-	log "github.com/yourusername/cyverApiCli/logger"
+	log "github.com/Cab00s3-AS/cyverApiCli/logger"
 )
 
 // activeProfileResolved is the profile name from --profile, or current_profile / current_instance (and env overrides) in the file.

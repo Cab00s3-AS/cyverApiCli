@@ -15,8 +15,8 @@ import (
 	"time"
 
 	"github.com/spf13/viper"
-	"github.com/yourusername/cyverApiCli/internal/errors"
-	log "github.com/yourusername/cyverApiCli/logger"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/errors"
+	log "github.com/Cab00s3-AS/cyverApiCli/logger"
 	"golang.org/x/net/http2"
 )
 

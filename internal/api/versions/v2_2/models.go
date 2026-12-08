@@ -1765,6 +1765,9 @@ type ReportTemplateDtoPagedResultDtoAjaxResponse struct {
 type FileTypeEnum int32
 
 const (
+	// FileTypeEnum_FindingEvidence is NOT in the published API spec. It is used to try
+	// uploading straight to the portal's "Finding Evidence" file type; the server may reject it.
+	FileTypeEnum_FindingEvidence FileTypeEnum = 1
 	FileTypeEnum_FindingImport   FileTypeEnum = 4
 	FileTypeEnum_Report          FileTypeEnum = 5
 	FileTypeEnum_Evidence        FileTypeEnum = 6

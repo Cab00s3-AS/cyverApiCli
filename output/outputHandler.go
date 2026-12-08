@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/jedib0t/go-pretty/v6/table"
-	log "github.com/yourusername/cyverApiCli/logger"
+	log "github.com/Cab00s3-AS/cyverApiCli/logger"
 )
 
 func PrintJSONResponse(data interface{}, verboseLevel int) error {

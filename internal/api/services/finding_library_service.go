@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yourusername/cyverApiCli/internal/api"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/api"
 )
 
 func (c *NonSupportedServiceClient) GetFindingTemplatesToExport(ctx context.Context, findingLibraryID string) ([]byte, int, error) {

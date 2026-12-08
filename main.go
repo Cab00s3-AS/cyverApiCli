@@ -1,6 +1,6 @@
 package main
 
-import "github.com/yourusername/cyverApiCli/cmd"
+import "github.com/Cab00s3-AS/cyverApiCli/cmd"
 
 func main() {
 	cmd.Execute()

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yourusername/cyverApiCli/internal/api"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/api"
 )
 
 // NonSupportedServiceClient is for non-documented web-app service endpoints under /api/services/...

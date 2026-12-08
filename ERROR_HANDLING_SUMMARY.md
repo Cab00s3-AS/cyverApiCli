@@ -492,7 +492,7 @@ When updating existing commands to use the new error handling system:
    ```go
    import (
        "fmt"
-       "github.com/yourusername/cyverApiCli/internal/errors"
+       "github.com/Cab00s3-AS/cyverApiCli/internal/errors"
    )
    ```
 
@@ -565,7 +565,7 @@ When updating existing commands to use the new error handling system:
 ## Migration Guide
 
 ### For Existing Commands
-1. **Import error handling**: Add `"github.com/yourusername/cyverApiCli/internal/errors"`
+1. **Import error handling**: Add `"github.com/Cab00s3-AS/cyverApiCli/internal/errors"`
 2. **Replace error handling**: Use `cmd.HandleError(cmd, err)` instead of manual error handling
 3. **Add validation**: Validate input parameters before API calls
 4. **Update error messages**: Use structured error creation

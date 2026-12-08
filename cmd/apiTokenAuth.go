@@ -11,9 +11,9 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
-	"github.com/yourusername/cyverApiCli/cmd/shared"
-	v2_2 "github.com/yourusername/cyverApiCli/internal/api/versions/v2_2"
-	log "github.com/yourusername/cyverApiCli/logger"
+	"github.com/Cab00s3-AS/cyverApiCli/cmd/shared"
+	v2_2 "github.com/Cab00s3-AS/cyverApiCli/internal/api/versions/v2_2"
+	log "github.com/Cab00s3-AS/cyverApiCli/logger"
 	"golang.org/x/term"
 )
 
