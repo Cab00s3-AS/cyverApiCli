@@ -11,7 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
-	"github.com/yourusername/cyverApiCli/internal/api/services"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/api/services"
 )
 
 var templatesExportCmd = &cobra.Command{

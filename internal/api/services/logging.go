@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yourusername/cyverApiCli/internal/api"
-	log "github.com/yourusername/cyverApiCli/logger"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/api"
+	log "github.com/Cab00s3-AS/cyverApiCli/logger"
 )
 
 var (

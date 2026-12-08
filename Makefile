@@ -1,8 +1,8 @@
-.PHONY: build test clean lint
+.PHONY: build test clean lint deps mocks run
 
 # Build the application
 build:
-	go build -o bin/cyverApiCli cmd/main.go
+	go build -o bin/cyverApiCli .
 
 # Run tests
 test:
@@ -24,6 +24,6 @@ deps:
 mocks:
 	mockgen -source=internal/api/client.go -destination=internal/mocks/client_mock.go
 
-# Run the application
+# Run the application (pass CLI arguments with ARGS, e.g. make run ARGS="pentester findings evidence --help")
 run:
-	go run cmd/main.go 
+	go run . $(ARGS)

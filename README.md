@@ -25,12 +25,12 @@ A comprehensive command-line interface tool for interacting with the Cyver API. 
 
 ### From Source
 ```bash
-go install github.com/yourusername/cyverApiCli@latest
+go install github.com/Cab00s3-AS/cyverApiCli@latest
 ```
 
 ### From Repository
 ```bash
-git clone https://github.com/yourusername/cyverApiCli.git
+git clone https://github.com/Cab00s3-AS/cyverApiCli.git
 cd cyverApiCli
 go mod download
 go build
@@ -670,7 +670,7 @@ cyverApiCli -vvv pentester findings list
 ### Building from Source
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/cyverApiCli.git
+git clone https://github.com/Cab00s3-AS/cyverApiCli.git
 cd cyverApiCli
 
 # Install dependencies

@@ -3,8 +3,8 @@ package client
 import (
 	"fmt"
 
-	"github.com/yourusername/cyverApiCli/cmd/shared"
-	"github.com/yourusername/cyverApiCli/internal/api/versions/v2_2"
+	"github.com/Cab00s3-AS/cyverApiCli/cmd/shared"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/api/versions/v2_2"
 )
 
 // =============================================================================

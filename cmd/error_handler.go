@@ -5,8 +5,8 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
-	"github.com/yourusername/cyverApiCli/internal/errors"
-	log "github.com/yourusername/cyverApiCli/logger"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/errors"
+	log "github.com/Cab00s3-AS/cyverApiCli/logger"
 )
 
 // HandleError handles errors in command execution

@@ -2,8 +2,8 @@ package cmd
 
 import (
 	"github.com/spf13/cobra"
-	"github.com/yourusername/cyverApiCli/cmd/client"
-	"github.com/yourusername/cyverApiCli/cmd/shared"
+	"github.com/Cab00s3-AS/cyverApiCli/cmd/client"
+	"github.com/Cab00s3-AS/cyverApiCli/cmd/shared"
 )
 
 // Client command group

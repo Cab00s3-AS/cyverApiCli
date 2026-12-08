@@ -5,13 +5,13 @@ import (
 	"time"
 
 	"github.com/spf13/viper"
-	"github.com/yourusername/cyverApiCli/internal/api"
-	"github.com/yourusername/cyverApiCli/internal/api/services"
-	"github.com/yourusername/cyverApiCli/internal/api/versions"
-	"github.com/yourusername/cyverApiCli/internal/api/versions/v2_2"
-	"github.com/yourusername/cyverApiCli/internal/errors"
-	log "github.com/yourusername/cyverApiCli/logger"
-	"github.com/yourusername/cyverApiCli/output"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/api"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/api/services"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/api/versions"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/api/versions/v2_2"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/errors"
+	log "github.com/Cab00s3-AS/cyverApiCli/logger"
+	"github.com/Cab00s3-AS/cyverApiCli/output"
 )
 
 // Global variables that need to be accessible across packages

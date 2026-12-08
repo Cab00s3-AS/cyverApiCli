@@ -6,11 +6,11 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
-	"github.com/yourusername/cyverApiCli/cmd/shared"
-	"github.com/yourusername/cyverApiCli/internal/api"
-	"github.com/yourusername/cyverApiCli/internal/api/services"
-	"github.com/yourusername/cyverApiCli/internal/api/versions/v2_2"
-	log "github.com/yourusername/cyverApiCli/logger"
+	"github.com/Cab00s3-AS/cyverApiCli/cmd/shared"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/api"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/api/services"
+	"github.com/Cab00s3-AS/cyverApiCli/internal/api/versions/v2_2"
+	log "github.com/Cab00s3-AS/cyverApiCli/logger"
 )
 
 var (
