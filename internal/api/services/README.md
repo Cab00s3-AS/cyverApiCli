@@ -48,6 +48,44 @@ Implemented in `finding_library_service.go` and `models.go`:
     - `https://ekr.zdassets.com/compose/{composeId}`
   - Returns response body and metadata (`status`, `content-type`, `content-length`)
 
+Implemented in `finding_instance_service.go` (finding instances / evidence rows):
+
+- `CreateOrEditFindingInstance`
+  - `POST /api/services/app/Finding/CreateOrEditFindingInstance?findingId=...`
+  - Saves the whole evidence row (PascalCase body, including `EvidenceFiles` and `NewEvidenceFiles`)
+
+- `GetFindingInstanceForEdit`
+  - Reads `/App/Projects/CreateOrEditFindingInstanceModal` (HTML form) and returns the evidence edit payload
+
+- `UploadFindingEvidenceFiles`
+  - `POST /App/Projects/UploadFindingEvidenceFiles` (multipart, real per-file `Content-Type`)
+  - Returns `fileName`, `fileType`, `fileToken` for use in `NewEvidenceFiles` / `newEvidenceFiles`
+
+Implemented in `finding_instance_fields_service.go`:
+
+- `UpdateFindingInstanceFields`
+  - `PUT /api/services/app/Finding/UpdateFindingInstanceFields`
+  - Saves only the fields named in `changedFields`. Used by the CLI for `["EvidenceFiles"]`.
+  - Body (observed from the portal):
+    ```json
+    {
+      "findingInstanceGuid": "<evidence guid>",
+      "changedFields": ["EvidenceFiles"],
+      "evidenceFiles": [
+        {"FileName": "a.png", "FileType": "application/octet-stream", "Description": null,
+         "FileToken": "<existing token>", "FileSize": 17575, "Type": 1,
+         "VisibleToClient": false, "ClientRequestFormField": null}
+      ],
+      "newEvidenceFiles": [
+        {"fileName": "a.png", "fileType": "image/png", "fileToken": "<token from UploadFindingEvidenceFiles>"}
+      ]
+    }
+    ```
+  - `evidenceFiles` is the full list of files that stay attached (PascalCase keys); leaving a file out detaches it.
+  - `newEvidenceFiles` adds files (camelCase keys). Both lists are always sent, as `[]` when empty.
+  - `Type: 1` is the portal's "Finding Evidence" file type (not in the published API `FileTypeEnum`).
+  - CLI: `pentester findings unsupported evidence files`
+
 ## Models Added
 
 - ABP-style response envelopes:
@@ -72,6 +110,11 @@ Implemented in `finding_library_service.go` and `models.go`:
   - `TempFileDownloadRequest`
   - `TempFileDownloadResult`
   - `ExternalComposeResponse`
+
+- Finding instance file models:
+  - `UpdateFindingInstanceFieldsRequest` / `UpdateFindingInstanceFieldsResponse`
+  - `FindingInstanceExistingFile` (one already-attached file in `evidenceFiles`)
+  - `UploadFindingEvidenceFilesResponse`
 
 ## Request / Response Logging
 

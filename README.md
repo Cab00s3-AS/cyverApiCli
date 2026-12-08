@@ -17,7 +17,8 @@ A comprehensive command-line interface tool for interacting with the Cyver API. 
 - **Input Validation**: Robust validation with user-friendly error messages
 - **Retry Logic**: Automatic retry for transient failures with exponential backoff
 - **Findings Import**: Import findings from JSON or Markdown (Obsidian frontmatter) files with field mapping and enum conversion
-- **Evidence Management**: Create evidence attached to findings; import evidence from JSON or Markdown files
+- **Evidence Management**: List, create, update, and delete evidence attached to findings; import evidence from JSON or Markdown files; attach uploaded files by token or add/remove attachments the way the portal does
+- **Project File Uploads**: Upload files to projects and continuous projects with any API file type (`--file-type`), returning the file token
 - **Pentester Labels**: List and filter labels by type (Finding, Client, Project, Assets, All)
 - **Finding templates (web app)**: `templates` commands for finding-library export, listing, downloads, and saves via non-documented portal endpoints. Full detail, warnings, and examples: **[internal/api/services/README.md](internal/api/services/README.md)**
 
@@ -112,9 +113,19 @@ cyverApiCli
 │   │   ├── delete            # Delete finding
 │   │   ├── import            # Import findings (JSON or Markdown)
 │   │   ├── custom-import     # Import findings from a folder template (manifest + evidence files)
-│   │   └── evidence          # Evidence attached to findings
-│   │       ├── create        # Create evidence for a finding
-│   │       └── import        # Import evidence from file (JSON or Markdown)
+│   │   ├── evidence          # Evidence attached to findings (v2.2 API)
+│   │   │   ├── list          # List evidence on a finding
+│   │   │   ├── create        # Create evidence for a finding
+│   │   │   ├── update        # Update evidence (only the fields you pass)
+│   │   │   ├── delete        # Delete evidence
+│   │   │   └── import        # Import evidence from file (JSON or Markdown)
+│   │   └── unsupported       # Non-documented web-app endpoints (may change without notice)
+│   │       └── evidence
+│   │           ├── create    # Create evidence via CreateOrEditFindingInstance
+│   │           ├── import    # Import evidence via CreateOrEditFindingInstance
+│   │           ├── get       # Get the evidence edit payload
+│   │           ├── update    # Update evidence via CreateOrEditFindingInstance
+│   │           └── files     # Add/remove file attachments via UpdateFindingInstanceFields
 │   ├── labels                # Labels Management
 │   │   └── list              # List labels (by type, with pagination)
 │   ├── projects              # Projects Management
@@ -130,7 +141,7 @@ cyverApiCli
 │   │   ├── get-compliance-norms # Get compliance norms
 │   │   ├── get-report-versions # Get report versions
 │   │   ├── get-report        # Get project report
-│   │   └── upload-file       # Upload project file
+│   │   └── upload-file       # Upload a project file (--file-type), prints file token
 │   ├── users                 # Users Management
 │   │   ├── list              # List users
 │   │   ├── create            # Create new user
@@ -156,7 +167,7 @@ cyverApiCli
 │       ├── complete-run      # Complete continuous project run
 │       ├── get-report-versions # Get report versions
 │       ├── get-report        # Get continuous project report
-│       └── upload-file       # Upload file to continuous project
+│       └── upload-file       # Upload a continuous project file (--file-type), prints file token
 ├── templates                 # Finding libraries / templates (non-supported web endpoints — see internal/api/services/README.md)
 │   ├── export                # Export templates metadata; optional --download
 │   ├── export-json (exj)     # Download all templates in a library as JSON array
@@ -338,6 +349,18 @@ cyverApiCli pentester findings evidence create -f <uuid> -t "Request capture" -l
 cyverApiCli pentester findings evidence import evidence.json -f <uuid>
 cyverApiCli pentester findings evidence import evidence.md -f <uuid> -y markdown
 
+# List, update, and delete evidence on a finding
+cyverApiCli pentester findings evidence list -f <finding-uuid>
+cyverApiCli pentester findings evidence update -f <finding-uuid> -i <evidence-uuid> -l /login --port 443
+cyverApiCli pentester findings evidence delete -f <finding-uuid> -i <evidence-uuid>
+
+# Upload a file as Evidence, then attach its token
+cyverApiCli pentester projects upload-file <project-uuid> screenshot.png --file-type Evidence
+cyverApiCli pentester findings evidence update -f <finding-uuid> -i <evidence-uuid> --add-evidence-files <token>
+
+# Attach a local file the way the portal does (non-supported endpoint)
+cyverApiCli pentester findings unsupported evidence files -f <finding-uuid> -E <evidence-uuid> --add screenshot.png
+
 # Update a finding (title, status, severity, recommendation, CWE list, etc.)
 cyverApiCli pentester findings update <finding-uuid> -t "New title" -s fixed -r "Apply patch" -C "CWE-89,CWE-564"
 
@@ -416,10 +439,9 @@ Use `custom-import` when your findings are arranged in a folder with a manifest 
 
 **Behavior summary:**
 - Creates findings via v2.2 API.
-- Uploads evidence files via supported `POST /api/v2.2/pentester/projects/{id}/upload-file` and captures `fileToken`.
-- Creates each evidence via supported `POST /api/v2.2/pentester/findings/{findingId}/evidences`, sending uploaded tokens in `evidenceFiles`.
+- Creates each evidence via supported `POST /api/v2.2/pentester/findings/{findingId}/evidences`; if that returns HTTP 403 (WAF/App Gateway block), falls back to the non-supported `CreateOrEditFindingInstance` app service for that evidence.
+- Attaches evidence files via the non-supported `/App/Projects/UploadFindingEvidenceFiles` + `CreateOrEditFindingInstance` `NewEvidenceFiles`, because v2.2 `evidenceFiles` tokens did not show on evidence rows in the portal when this was written.
 - Updates the finding via supported `PUT /api/v2.2/pentester/findings/{id}` with `findingEvidenceList`.
-- Does not use non-supported/legacy app-service endpoints (`CreateOrEditFindingInstance`, `/App/Projects/UploadFindingEvidenceFiles`).
 - Writes a post-import snapshot file named `<finding-guid>.json` into the source folder for traceability.
 - In batch mode, each discovered finding folder is processed using its own working path, so manifest inputs, evidence file resolution, and snapshot outputs stay local to that folder.
 
@@ -497,7 +519,15 @@ cyverApiCli pentester findings update <uuid> -j "{\"cvss31Vector\":\"CVSS:3.1/AV
 
 ## Pentester Findings Evidence
 
-Create and import evidence attached to findings (CreateOrEditFindingInstance API).
+List, create, update, delete, and import evidence attached to findings using the v2.2 API (`/api/v2.2/pentester/findings/{id}/evidences`). For the portal's own non-documented endpoints, see [Unsupported evidence commands](#unsupported-evidence-commands).
+
+### List Evidence
+
+**Command:** `cyverApiCli pentester findings evidence list`
+
+**Flags:**
+- `--finding-id` (`-f`) – Finding ID (required)
+- `--output` (`-o`) – `table` (default: ID, title, location, host, IP:port, visible, file count) or `json`
 
 ### Create Evidence
 
@@ -512,6 +542,32 @@ Create and import evidence attached to findings (CreateOrEditFindingInstance API
 - `--ip` (`-I`), `--hostname` (`-H`), `--port` (`-P`), `--protocol` (`-r`)
 - `--issue-details` (`-d`), `--reproduce` (`-R`), `--evidence` (`-e`)
 - `--visible-in-report` (`-V`) – Include in report (default: true)
+- `--evidence-files` – File tokens from `upload-file` to attach (comma-separated or repeated)
+
+### Update Evidence
+
+**Command:** `cyverApiCli pentester findings evidence update`
+
+The API's PUT replaces the whole evidence record, so the CLI first reads the current record and only overwrites the fields whose flags you pass. Existing file attachments are kept unless you change them. Pass a flag with an empty value (for example `--port ""`) to clear that field.
+
+**Required:** `--finding-id` (`-f`), `--evidence-id` (`-i`)
+
+**Flags:**
+- `--title` (`-t`), `--asset-id` (`-a`, UUID), `--location` (`-l`), `--version` (`-W`)
+- `--ip` (`-I`), `--hostname` (`-H`), `--port` (`-P`), `--protocol` (`-r`)
+- `--issue-details` (`-d`), `--reproduce` (`-R`), `--evidence` (`-e`, results)
+- `--visible-in-report` (`-V`)
+- `--compliance` – PCI compliance status: `pass` or `fail`
+- `--add-evidence-files` – Attach these file tokens, keeping existing files
+- `--evidence-files` – Replace the attached files with exactly these tokens (cannot be combined with `--add-evidence-files`)
+
+Each update resends the tokens of files that stay attached. The portal may store a new copy of a file each time it receives a token, so check the evidence's files after updating.
+
+### Delete Evidence
+
+**Command:** `cyverApiCli pentester findings evidence delete`
+
+**Required:** `--finding-id` (`-f`), `--evidence-id` (`-i`). Deletes immediately, without a confirmation prompt.
 
 ### Import Evidence
 
@@ -544,6 +600,80 @@ evidence: Base64 request dump...
 visible-in-report: true
 ---
 ```
+
+### Attaching files to evidence (v2.2)
+
+1. Upload the file to the project as Evidence and note the printed file token:
+   ```bash
+   cyverApiCli pentester projects upload-file <project-id> screenshot.png --file-type Evidence
+   ```
+2. Attach the token to new or existing evidence:
+   ```bash
+   cyverApiCli pentester findings evidence create -f <finding-id> -t "Login capture" --evidence-files <token>
+   cyverApiCli pentester findings evidence update -f <finding-id> -i <evidence-id> --add-evidence-files <token>
+   ```
+
+The portal keeps the uploaded project file and also stores a separate **Finding Evidence** copy on the evidence, so the file appears twice in the project's files. To attach a local file without the extra project-file copy, use `unsupported evidence files --add` (below).
+
+### Unsupported evidence commands
+
+`pentester findings unsupported evidence …` calls the web application's own non-documented endpoints (`/api/services/app/Finding/…`, `/App/Projects/…`). They are not part of the public API and may change without notice. Use them when the v2.2 routes are blocked (for example by a WAF) or don't behave the way the portal does.
+
+| Command | Endpoint | Purpose |
+|---|---|---|
+| `create` | `CreateOrEditFindingInstance` | Create evidence |
+| `import [file-path]` | `CreateOrEditFindingInstance` | Import evidence from JSON or Markdown |
+| `get` | `CreateOrEditFindingInstanceModal` (falls back to v2.2) | Print the evidence edit payload |
+| `update` | `CreateOrEditFindingInstance` | Update evidence fields |
+| `files` | `UpdateFindingInstanceFields` | Add or remove file attachments only |
+
+#### Evidence file attachments (`files`)
+
+**Command:** `cyverApiCli pentester findings unsupported evidence files`
+
+Changes only the evidence row's file attachments, the same way the portal does: `PUT /api/services/app/Finding/UpdateFindingInstanceFields` with `changedFields: ["EvidenceFiles"]`. No other evidence fields are sent or overwritten.
+
+**Required:** `--finding-id` (`-f`), `--evidence-id` (`-E`), and at least one of `--add`, `--remove`, `--remove-all`
+
+**Flags:**
+- `--add` – Local file paths to upload and attach (comma-separated or repeated). Each file is uploaded through `/App/Projects/UploadFindingEvidenceFiles` with its real content type (for example `image/png`), then sent in `newEvidenceFiles`.
+- `--remove` – Detach files by file token or file name (case-insensitive). A value that matches no attached file is an error.
+- `--remove-all` – Detach every attached file (cannot be combined with `--remove`).
+- `--dry-run` – Print the request body without uploading or sending anything.
+
+The current attachments are read from the v2.2 evidence list. That response doesn't include each file's **Visible to Client** setting, so files that stay attached are sent with `VisibleToClient: false`, which resets any file you made visible in the portal.
+
+```bash
+cyverApiCli pentester findings unsupported evidence files -f <finding-id> -E <evidence-id> --add screenshot.png --dry-run
+cyverApiCli pentester findings unsupported evidence files -f <finding-id> -E <evidence-id> --add screenshot.png,request.txt
+cyverApiCli pentester findings unsupported evidence files -f <finding-id> -E <evidence-id> --remove old-screenshot.png
+```
+
+## Project File Uploads
+
+**Commands:**
+- `cyverApiCli pentester projects upload-file <project-id> <file-path>`
+- `cyverApiCli pentester continuous-projects upload-file <project-id> <file-path>`
+
+Uploads the file as `multipart/form-data` to `POST /api/v2.2/pentester/projects/{id}/upload-file` (or `continuous-projects/{id}/upload-file`) and prints the returned file token, name, and size.
+
+**Flags:**
+- `--file-type` (`-t`) – Sent as the `fileType` form field in the request body. Name (case-insensitive) or number; default `Other`.
+- `--output` (`-o`) – `text` (default) or `json` (full API response)
+
+| Value | Name | Notes |
+|---|---|---|
+| 1 | FindingEvidence | Not in the published API spec; the portal's "Finding Evidence" type. May be rejected by the server. |
+| 4 | FindingImport | |
+| 5 | Report | |
+| 6 | Evidence | Use for files you will attach to evidence |
+| 7 | Other | Default. `attachment` is accepted as an alias |
+| 23 | QuoteFile | |
+| 24 | Invoice | |
+| 25 | Indemnity | |
+| 29 | BenchmarkImport | |
+
+The file type is a flag, not a positional argument: `upload-file <id> <path> evidence` now fails; use `upload-file <id> <path> --file-type Evidence`.
 
 ## Pentester Labels
 
@@ -643,8 +773,20 @@ cyverApiCli -vvv pentester findings list
 
 ### Pentester Findings Evidence
 
-- **Create:** `pentester findings evidence create` – Create evidence attached to a finding. Required: `--finding-id` (`-f`), `--title` (`-t`). Optional: `--asset` (`-a`), `--location` (`-l`), `--version` (`-W`), `--ip` (`-I`), `--hostname` (`-H`), `--port` (`-P`), `--protocol` (`-r`), `--issue-details` (`-d`), `--reproduce` (`-R`), `--evidence` (`-e`), `--visible-in-report` (`-V`, default true). Uses the CreateOrEditFindingInstance app service endpoint.
+- **Create:** `pentester findings evidence create` – Create evidence attached to a finding via `POST /api/v2.2/pentester/findings/{findingId}/evidences`. Required: `--finding-id` (`-f`), `--title` (`-t`). Optional: `--asset` (`-a`), `--location` (`-l`), `--version` (`-W`), `--ip` (`-I`), `--hostname` (`-H`), `--port` (`-P`), `--protocol` (`-r`), `--issue-details` (`-d`), `--reproduce` (`-R`), `--evidence` (`-e`), `--visible-in-report` (`-V`, default true), `--evidence-files` (file tokens).
 - **Import:** `pentester findings evidence import [file-path]` – Import evidence from JSON or Markdown. Requires `--finding-id` (`-f`). `--file-type` (`-y`) accepts `json` (default) or `markdown`. JSON: array or single object; each record needs `title`. Markdown: one evidence per file via Obsidian frontmatter. Reports success/failure counts.
+- **List / update / delete:** new `evidence list`, `evidence update`, and `evidence delete` commands. `update` reads the current record and only overwrites the fields you pass; `--add-evidence-files` / `--evidence-files` add or replace file attachments.
+- **Unsupported `files`:** new `unsupported evidence files` command adds (`--add` local files) or removes (`--remove`, `--remove-all`) attachments via the portal's `UpdateFindingInstanceFields` endpoint, changing nothing else on the evidence.
+
+### Project File Uploads
+
+- **Fixed:** `projects upload-file` and `continuous-projects upload-file` previously sent no file at all (the projects command still printed success). Both now send a real multipart upload and print the returned file token.
+- **`--file-type` (`-t`):** replaces the old positional file-type argument; accepts every API file type by name or number, plus `1` (FindingEvidence, not in the published spec). `continuous-projects upload-file` no longer has a `--body` flag.
+
+### Build
+
+- **Module path:** `go.mod` and all imports now use `github.com/Cab00s3-AS/cyverApiCli`, matching the GitHub repository (previously mismatched, so the project did not build).
+- **Makefile:** `make build` and `make run` build from the repository root; pass CLI arguments with `make run ARGS="…"`.
 
 ### Pentester Labels
 
